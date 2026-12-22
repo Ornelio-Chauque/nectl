@@ -1,5 +1,6 @@
 package main
+import internal "github.com/Ornelio-Chauque/nectl/internal"
 
 func main(){
-	println("Start the netctl")
+	internal.CreateNetwork(); 
 }
