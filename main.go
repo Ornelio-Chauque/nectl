@@ -1,0 +1,6 @@
+package main
+import internal "github.com/Ornelio-Chauque/nectl/internal"
+
+func main(){
+	internal.Hello(); 
+}
