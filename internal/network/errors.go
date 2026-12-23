@@ -2,6 +2,8 @@ package network
 
 const (
 	INVALID_NETWORK_PARAMETER_ERROR = iota
+	ERROR_WHILE_CREATING_BRIDGE
+	UNKNOWN_ERROR
 )
 
 
@@ -10,10 +12,20 @@ func ErrorFactory(merror int) error{
 	case INVALID_NETWORK_PARAMETER_ERROR: 
 		return InvalidNetworkParams{};
 
+	case ERROR_WHILE_CREATING_BRIDGE:
+		return BridgeCreationError{}
 	default:
-		return nil;
+		return UnknownError{};
 
 	}
+}
+
+
+type UnknownError struct{	
+}
+
+func (i UnknownError) Error() string{
+	return "Unknown error"
 }
 
 type InvalidNetworkParams struct{	
@@ -22,4 +34,12 @@ type InvalidNetworkParams struct{
 func (i InvalidNetworkParams) Error() string{
 	return "Invalidate Network Params"
 }
+
+type BridgeCreationError struct{	
+}
+
+func (i BridgeCreationError) Error() string{
+	return "Error while craeting Bridge interface"
+}
+
 
