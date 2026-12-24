@@ -40,13 +40,15 @@ var createNetwork = &cobra.Command{
 	},
 }
 
-
 var deleteNetwork = &cobra.Command{
 	Use:   "delete-network",
 	Short: "Delete an network",
 	Args: cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		netName := args[0];
-		internal.DeleteNetwork(netName); 
+		err := internal.DeleteNetwork(netName); 
+		if err!= nil{
+			fmt.Println(err)
+		}
 	},
 }
