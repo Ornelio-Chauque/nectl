@@ -38,5 +38,13 @@ import (
  }
 
  func DeleteNetwork(netName string){
+	mNetwork, err := mnet.NewFromName(netName);
+	if err != nil{
+		fmt.Println(err)
+	}
+	err = mNetwork.Delete()
+	if err != nil{
+		fmt.Println(err)
+	}
 	mstorage.Delete(netName)
  }

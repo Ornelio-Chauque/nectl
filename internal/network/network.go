@@ -29,6 +29,13 @@ func New(name string, subnet string) (Network, error) {
 
 }
 
+func NewFromName(netName string) (Network, error){
+	if netName == "" {
+		return  Network{},ErrorFactory(INVALID_NETWORK_PARAMETER_ERROR);
+	}
+	return Network{Name: netName}, nil;
+}
+
 func (n *Network) Create() (Network, error) {
 	mBridge, err := n.createBridge()
 	if err != nil {
@@ -86,6 +93,24 @@ func (n *Network) firstIP() netip.Addr {
 	
 }
 
-func (n *Network) delete(netName string) {
- //TO BE IMPL
+// Here we locate the networkd bridge device link, set it down and remove from the host device list
+func (n *Network) Delete() error {
+
+	bridge, err := netlink.LinkByName(n.Name);
+	
+	if err !=nil{
+		return err;
+	}
+
+	err = netlink.LinkSetDown(bridge)
+	if err != nil {
+		return  err;
+	}
+
+	err = netlink.LinkDel(bridge)
+	if err != nil{
+		return err
+	}
+
+	return  nil
 }
