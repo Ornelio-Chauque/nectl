@@ -2,27 +2,24 @@ package internal
 
 import (
 	"fmt"
-	"os"
-
 	mnet "github.com/Ornelio-Chauque/nectl/internal/network"
 	mstorage "github.com/Ornelio-Chauque/nectl/internal/storage"
 )
 
- func CreateNetwork(){
-	mNetwork,err := mnet.New("dema-br", "10.10.0.0/16");
+ func CreateNetwork(networkName, netSubnetCIDR string) error{
+	mNetwork,err := mnet.New(networkName, netSubnetCIDR);
 	if err != nil{
-		fmt.Println(err.Error())
-		os.Exit(2)
+		return  err;
 	}
 	network, err := mNetwork.Create()
 	if err != nil{
-		fmt.Println(err)
-		os.Exit(2)
+		return err
 	}
 	err = mstorage.Add(network)
 	if err != nil{
-		fmt.Println(err)
+		return err
 	}
+	return nil;
  }
 
  func ListNeworks (){
@@ -37,14 +34,18 @@ import (
 	}
  }
 
- func DeleteNetwork(netName string){
+ func DeleteNetwork(netName string) error{
 	mNetwork, err := mnet.NewFromName(netName);
 	if err != nil{
-		fmt.Println(err)
+		return err
 	}
 	err = mNetwork.Delete()
 	if err != nil{
-		fmt.Println(err)
+		return err
 	}
-	mstorage.Delete(netName)
+	err = mstorage.Delete(netName)
+	if err!= nil {
+		return err
+	}
+	return  nil
  }
