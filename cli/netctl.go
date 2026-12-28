@@ -23,32 +23,63 @@ func Execute(){
 func init (){
 	rootCmd.AddCommand(createNetwork)
 	rootCmd.AddCommand(deleteNetwork)
+	rootCmd.AddCommand(describeNetwork)
+	rootCmd.AddCommand(listNetworks)
 }
 
 
 var createNetwork = &cobra.Command{
-	Use:   "create-network",
+	Use:   "create-network <name> <subnet>",
 	Short: "Create an new network",
 	Args: cobra.ExactArgs(2),
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error{
 		netName := args[0];
 		netCIDRSubnet := args[1]
 		err:= internal.CreateNetwork(netName, netCIDRSubnet);
 		if err != nil{
-			fmt.Println(err);
+			return err
 		}
+		return nil
 	},
 }
 
 var deleteNetwork = &cobra.Command{
-	Use:   "delete-network",
+	Use:   "delete-network <name>",
 	Short: "Delete an network",
 	Args: cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error{
 		netName := args[0];
 		err := internal.DeleteNetwork(netName); 
 		if err!= nil{
-			fmt.Println(err)
+			return err
 		}
+		return nil;
+	},
+}
+
+var describeNetwork = &cobra.Command{
+	Use:   "describe-network <name>",
+	Short: "describe an network",
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error{
+		netName := args[0];
+		err := internal.DescribeNetwork(netName); 
+		if err!= nil{
+			return err
+		}
+		return nil;
+	},
+}
+
+var listNetworks = &cobra.Command{
+	Use:   "list-networks",
+	Short: "list networks",
+	Args: cobra.ExactArgs(0),
+	RunE: func(cmd *cobra.Command, args []string) error{
+		err := internal.ListNeworks(); 
+		if err!= nil{
+			return err
+		}
+		return nil;
 	},
 }

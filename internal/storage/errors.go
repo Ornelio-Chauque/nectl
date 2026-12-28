@@ -1,25 +1,45 @@
 package storage
 
 const (
-	INVALID_PARAMETRO_ERROR = iota
+	NETCTL_DIR_NOT_EXISTS = iota
+	NETWORK_NOT_FOUND
+	UNKNOWN_ERROR
+
 )
 
 
 func ErrorFactory(merror int) error{
 	switch(merror){
-	case INVALID_PARAMETRO_ERROR: 
-		return InvalidNetworkParams{};
+	case NETCTL_DIR_NOT_EXISTS: 
+		return NetctlDirNotExists{};
+	case NETWORK_NOT_FOUND:
+		return NetworkNotFound{}
 
 	default:
-		return nil;
+		return UnknownError{};
 
 	}
 }
 
-type InvalidNetworkParams struct{	
+
+
+type NetworkNotFound struct{	
 }
 
-func (i InvalidNetworkParams) Error() string{
-	return "Invalidate Network Params"
+func (n NetworkNotFound) Error() string{
+	return "Network not found"
+}
+
+type NetctlDirNotExists struct{	
+}
+
+func (n NetctlDirNotExists) Error() string{
+	return "Netctl network config folder not exist"
+}
+
+type UnknownError struct{	
+}
+func (i UnknownError) Error() string{
+	return "Unknown error"
 }
 

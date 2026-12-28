@@ -1,13 +1,14 @@
-package network
+package network;
 
 import (
-	"fmt"
-	"strconv"
+	"fmt";
 	"net"
 	"net/netip"
+	"strconv"
 	"github.com/vishvananda/netlink"
 )
 
+//This constructor create an new Network object with the specified name and subnetCIDR
 func New(name string, subnet string) (Network, error) {
 
 	// To be improved
@@ -22,11 +23,18 @@ func New(name string, subnet string) (Network, error) {
 		return Network{}, err
 	}
 	
-	return Network{
+	mnet := Network{
 		Name:       name,
 		SubnetCIDR: msubnet,
-	}, nil;
+	}
 
+	br:= Bridge{Name: mnet.Name, 
+		Ip: mnet.firstIP(), 
+		Prefix: "/"+strconv.Itoa(mnet.SubnetCIDR.Bits())}
+
+	mnet.Bridge = br
+	
+	return mnet, nil;
 }
 
 func NewFromName(netName string) (Network, error){
@@ -36,20 +44,18 @@ func NewFromName(netName string) (Network, error){
 	return Network{Name: netName}, nil;
 }
 
-func (n *Network) Create() (Network, error) {
-	mBridge, err := n.createBridge()
+func (n *Network) Create() (error) {
+	err := n.createBridge()
 	if err != nil {
-		return Network{}, err
+		return err
 	}
-	n.Bridge = mBridge
-	return *n, nil
+	
+	return nil
 }
 
 // This create a new bridge with the specified CIDR and then set the bridge up. 
-func (n *Network) createBridge() (Bridge, error) {
-	br:=  Bridge{Name: n.Name, 
-		Ip: n.firstIP(), 
-		Prefix: "/"+strconv.Itoa(n.SubnetCIDR.Bits())}
+func (n *Network) createBridge() (error) {
+	br:=  n.Bridge;
 	//fmt.Printf("bridge ip with prefix %s%s \n", br.Ip.String(), br.Prefix)
 	
 	mbridge := &netlink.Bridge{
@@ -61,14 +67,14 @@ func (n *Network) createBridge() (Bridge, error) {
 	err:= netlink.LinkAdd(mbridge);
 	if err != nil{
 
-		return Bridge{}, err
+		return  err
 	}
   
 	bridgeCIDR := fmt.Sprintf("%s%s",br.Ip.String(), br.Prefix); 
 	ip,ipNet, err := net.ParseCIDR(bridgeCIDR)
 
 	if err != nil{
-		return  Bridge{}, err;
+		return err;
 	}
 	ipNet.IP = ip
 	addr:=&netlink.Addr{
@@ -78,14 +84,14 @@ func (n *Network) createBridge() (Bridge, error) {
 	err = netlink.LinkSetUp(mbridge)
 
 	if err != nil{
-		return Bridge{}, err
+		return err
 	}
 
 	err = netlink.AddrAdd(mbridge, addr)
 	if err != nil{
-		return Bridge{}, err
+		return err
 	}
-	return br, nil
+	return nil
 }
 
 func (n *Network) firstIP() netip.Addr {
