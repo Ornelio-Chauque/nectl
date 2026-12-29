@@ -5,6 +5,7 @@ const (
 	ERROR_WHILE_CREATING_BRIDGE
 	NOT_A_BRIDGE
 	UNKNOWN_ERROR
+	INVALID_NETWORK_CIDR
 )
 
 
@@ -14,9 +15,11 @@ func ErrorFactory(merror int) error{
 		return InvalidNetworkParams{};
 
 	case ERROR_WHILE_CREATING_BRIDGE:
-		return BridgeCreationError{}
+		return BridgeCreationError{};
 	case NOT_A_BRIDGE:
-		return NotABridge{}
+		return NotABridge{};
+	case INVALID_NETWORK_CIDR:
+		return InvalidNetworkCIDR{}
 	default:
 		return UnknownError{};
 
@@ -50,6 +53,14 @@ type NotABridge struct{
 func (i NotABridge) Error() string{
 	return "The specified network is not a bridge"
 }
+
+type InvalidNetworkCIDR struct{	
+}
+func (i InvalidNetworkCIDR) Error() string{
+	return "The specified network CIDR is invalid it must have ip and prefix (ex:172.20.10.0/16)"
+}
+
+
 
 
 

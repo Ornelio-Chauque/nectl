@@ -1,10 +1,9 @@
 package main
 
 import (
-	"errors"
+
 	"os"
 	netctl "github.com/Ornelio-Chauque/nectl/cli"
-	"github.com/Ornelio-Chauque/nectl/internal"
 	"github.com/Ornelio-Chauque/nectl/internal/storage"
 )
 

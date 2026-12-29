@@ -1,10 +1,12 @@
-package network;
+package network
 
 import (
-	"fmt";
+	"fmt"
 	"net"
 	"net/netip"
 	"strconv"
+	"strings"
+
 	"github.com/vishvananda/netlink"
 )
 
@@ -14,6 +16,11 @@ func New(name string, subnet string) (Network, error) {
 	// To be improved
 	if name == "" || subnet == "" {
 		return Network{}, ErrorFactory(INVALID_NETWORK_PARAMETER_ERROR)
+	}
+
+	i := strings.Index(subnet, "/")
+	if i < 0 {
+		return Network{}, ErrorFactory(INVALID_NETWORK_CIDR)
 	}
 
 	
