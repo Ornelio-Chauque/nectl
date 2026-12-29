@@ -2,7 +2,9 @@ package storage
 
 import (
 	"encoding/gob"
+	"fmt"
 	"os"
+
 	mnet "github.com/Ornelio-Chauque/nectl/internal/network"
 )
 
@@ -12,23 +14,23 @@ const(
 	CONFIG_DIR string = "/var/etc/netctl";
 	DEFAULT_NETWORK_FILE= "netctl"
 	DEFAULT_IPAM_FILE = "netctl.db"
-	DEFAULT_SUBNET_CIDR = "19.5.1.0/24"
+	DEFAULT_SUBNET_CIDR = "10.200.10.0/24"
 	DEFAULT_NETWORK_NAME = "netctl"
 )
 
-var networkDB []mnet.Network;
+/* var networkDB []mnet.Network;
 
 func Init(){
 	networkDB  = make([]mnet.Network, 0);
-}
+} */
 
 
 // only covered only happy path
 func Add(n mnet.Network) error{
 	//Still in memory
-	networkDB = append(networkDB, n);
+	//networkDB = append(networkDB, n);
 
-	netFile, err := os.OpenFile(NETWORK_DIR+"/"+n.Name, os.O_CREATE | os.O_RDWR, 0744);
+	netFile, err := os.OpenFile(NETWORK_DIR+"/"+n.Name, os.O_CREATE | os.O_EXCL |os.O_RDWR, 0600);
 	if err != nil{
 		return  err; 
 	}
@@ -74,15 +76,17 @@ func Get(netName string) (mnet.Network, error){
 	}
 
 	for _, nt := range nets{
+		// Why traverse the folder when we already have the name?
+		//We are trying to cover situation where we have a folder and the network file with the same name
 		if !nt.IsDir() && nt.Name() == netName{
-			f, err := os.OpenFile(NETWORK_DIR+"/"+nt.Name(), os.O_RDONLY,0744); 
+			
+			n, err := deserializeNetwork(nt);
 			if err != nil{
-				return  mnet.Network{}, err
+				fmt.Println(err)
+				continue
 			}
-			n := &mnet.Network{};
-			defer f.Close(); 
-			gob.NewDecoder(f).Decode(n);
-			return *n, nil; 
+			
+			return n, nil; 
 		}
 		
 		continue
@@ -133,14 +137,30 @@ func List() ([]mnet.Network, error){
 		if nt.IsDir(){
 			continue
 		}
-		f, err := os.OpenFile(NETWORK_DIR+"/"+nt.Name(),os.O_RDONLY, 0744); 
+		n, err := deserializeNetwork(nt)
 		if err != nil{
-			return  []mnet.Network{}, err
+			fmt.Println(err);
+			continue
 		}
-		n := &mnet.Network{};
-		defer f.Close(); 
-		gob.NewDecoder(f).Decode(n);
-		networkDB = append(networkDB, *n)
+		networkDB = append(networkDB, n)
 	}
 	return networkDB, nil;
+}
+
+func serializeNetwork() error{
+	return  nil
+}
+
+func deserializeNetwork(dirEntry os.DirEntry) (mnet.Network, error){
+	f, err := os.OpenFile(NETWORK_DIR+"/"+dirEntry.Name(),os.O_RDONLY, 0600); 
+	if err != nil{
+		return  mnet.Network{}, err
+	}
+	n := mnet.Network{};
+	defer f.Close(); 
+	err = gob.NewDecoder(f).Decode(&n);
+	if err != nil{
+		return  mnet.Network{}, err
+	}
+	return  n, nil
 }

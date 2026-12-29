@@ -108,6 +108,10 @@ func (n *Network) Delete() error {
 		return err;
 	}
 
+	if bridge.Type() != "bridge"{
+		return ErrorFactory(NOT_A_BRIDGE)
+	}
+
 	err = netlink.LinkSetDown(bridge)
 	if err != nil {
 		return  err;
