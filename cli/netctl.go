@@ -1,9 +1,12 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"os"
+
 	"github.com/Ornelio-Chauque/nectl/internal"
+	"github.com/Ornelio-Chauque/nectl/internal/storage"
 	"github.com/spf13/cobra"
 )
 
@@ -25,8 +28,31 @@ func init (){
 	rootCmd.AddCommand(deleteNetwork)
 	rootCmd.AddCommand(describeNetwork)
 	rootCmd.AddCommand(listNetworks)
+	rootCmd.AddCommand(initialization)
 }
 
+
+var initialization = &cobra.Command{
+	Use:   "init",
+	Short: "initialize default configuration",
+	Long: "Used once after the installation",
+	Args: cobra.ExactArgs(0),
+	RunE: func(cmd *cobra.Command, args []string) error{
+		
+		_ , err := os.Stat(storage.NETWORK_DIR+"/"+storage.DEFAULT_NETWORK_FILE);
+		
+		if err == nil{
+			fmt.Println("The system is already initilized")
+			return  nil;
+		}else if  errors.Is(err, os.ErrNotExist){
+			//Default net does not exist create
+			internal.CreateNetwork(storage.DEFAULT_NETWORK_NAME, storage.DEFAULT_SUBNET_CIDR);
+			return  nil; 
+		}else {
+			return err
+		}
+	},
+}
 
 var createNetwork = &cobra.Command{
 	Use:   "create-network <name> <subnet>",
