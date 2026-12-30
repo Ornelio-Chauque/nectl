@@ -4,9 +4,7 @@ import (
 	"fmt"
 	"net"
 	"net/netip"
-	"strconv"
 	"strings"
-
 	"github.com/vishvananda/netlink"
 )
 
@@ -37,7 +35,7 @@ func New(name string, subnet string) (Network, error) {
 
 	br:= Bridge{Name: mnet.Name, 
 		Ip: mnet.firstIP(), 
-		Prefix: "/"+strconv.Itoa(mnet.SubnetCIDR.Bits())}
+		Prefix: mnet.SubnetCIDR.Bits()}
 
 	mnet.Bridge = br
 	
@@ -77,7 +75,7 @@ func (n *Network) createBridge() (error) {
 		return  err
 	}
   
-	bridgeCIDR := fmt.Sprintf("%s%s",br.Ip.String(), br.Prefix); 
+	bridgeCIDR := fmt.Sprintf("%s/%d",br.Ip.String(), br.Prefix); 
 	ip,ipNet, err := net.ParseCIDR(bridgeCIDR)
 
 	if err != nil{

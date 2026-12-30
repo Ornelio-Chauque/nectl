@@ -10,12 +10,10 @@ import (
 
 const(
 	NETWORK_DIR string = "/var/lib/netctl/network";
-	IPAM_DIR string = "/var/lib/netctl/ipam";
 	CONFIG_DIR string = "/var/etc/netctl";
-	DEFAULT_NETWORK_FILE= "netctl"
-	DEFAULT_IPAM_FILE = "netctl.db"
-	DEFAULT_SUBNET_CIDR = "10.200.10.0/24"
-	DEFAULT_NETWORK_NAME = "netctl"
+	DEFAULT_NETWORK_FILE= "netctl";
+	DEFAULT_SUBNET_CIDR = "10.200.10.0/24";
+	DEFAULT_NETWORK_NAME = "netctl";
 )
 
 /* var networkDB []mnet.Network;

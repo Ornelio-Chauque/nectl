@@ -10,7 +10,7 @@ import "net/netip"
 
  type Bridge struct{
 	Ip netip.Addr
-	Prefix string
+	Prefix int
 	Name string
  }
 

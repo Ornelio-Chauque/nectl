@@ -38,15 +38,22 @@ var initialization = &cobra.Command{
 	Long: "Used once after the installation",
 	Args: cobra.ExactArgs(0),
 	RunE: func(cmd *cobra.Command, args []string) error{
-		
-		_ , err := os.Stat(storage.NETWORK_DIR+"/"+storage.DEFAULT_NETWORK_FILE);
+
+		err := internal.BootStrapDirs();
+		if err != nil{
+			return err
+		}
+		_ , err = os.Stat(storage.NETWORK_DIR+"/"+storage.DEFAULT_NETWORK_FILE);
 		
 		if err == nil{
 			fmt.Println("The system is already initilized")
 			return  nil;
 		}else if  errors.Is(err, os.ErrNotExist){
 			//Default net does not exist create
-			internal.CreateNetwork(storage.DEFAULT_NETWORK_NAME, storage.DEFAULT_SUBNET_CIDR);
+			err=internal.CreateNetwork(storage.DEFAULT_NETWORK_NAME, storage.DEFAULT_SUBNET_CIDR);
+			if err != nil{
+				return err
+			}
 			return  nil; 
 		}else {
 			return err
